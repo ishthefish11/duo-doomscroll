@@ -1,0 +1,9 @@
+# Render blueprint: one free web service running the duoscroll server.
+services:
+  - type: web
+    name: duoscroll
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz

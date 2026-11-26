@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0b10">
+<title>duoscroll</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b10'/%3E%3Ccircle cx='12' cy='16' r='7' fill='%23ff5c7a'/%3E%3Ccircle cx='20' cy='16' r='7' fill='%234fd8ff' fill-opacity='.85'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0b10;--panel:#16161f;--line:#ffffff1a;--text:#f4f4f8;--dim:#9a9aae;--a:#ff5c7a;--b:#4fd8ff;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+[hidden]{display:none!important}
+.slot0{--c:var(--a)}.slot1{--c:var(--b)}
+
+/* home */
+#home{height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 50% at 30% 20%,#ff5c7a26,transparent),radial-gradient(60% 50% at 75% 80%,#4fd8ff22,transparent)}
+.homebox{width:min(360px,100%);display:flex;flex-direction:column;gap:14px}
+.logo{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.orbs{position:relative;width:46px;height:30px;flex:none}
+.orbs i{position:absolute;top:0;width:30px;height:30px;border-radius:50%;animation:orb 3s ease-in-out infinite}
+.orbs i:first-child{left:0;background:var(--a)}
+.orbs i:last-child{right:0;background:var(--b);mix-blend-mode:screen;animation-delay:-1.5s}
+@keyframes orb{50%{transform:translateX(4px) scale(1.06)}}
+.orbs i:last-child{animation-name:orb2}
+@keyframes orb2{50%{transform:translateX(-4px) scale(1.06)}}
+.tag{color:var(--dim);margin:-6px 0 8px}
+.field{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;width:100%;outline:0}
+.field:focus{border-color:#ffffff55}
+.btn{border-radius:14px;padding:13px 16px;font-weight:700;background:linear-gradient(100deg,var(--a),#b667ff 60%,var(--b));color:#0b0b10;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:12px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.joinrow{display:flex;gap:8px}
+#codeIn{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:700}
+#homeErr{color:#ff8fa3;min-height:1.4em;font-size:13px}
+
+/* room */
+#room{height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;flex:none}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;letter-spacing:.12em;font-size:13px}
+.chip small{letter-spacing:0;color:var(--dim);font-weight:500;margin-left:6px}
+#duo{display:flex;margin-left:auto}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0b0b10;background:var(--c);border:2px solid var(--bg);position:relative;transition:opacity .3s,filter .3s}
+.av+.av{margin-left:-8px}
+.av.off{opacity:.35;filter:grayscale(1)}
+.av.wait{background:none;border:2px dashed #ffffff55;color:var(--dim);animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.4}}
+.av.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.35)}}
+#stats{color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#conn{width:8px;height:8px;border-radius:50%;background:#4ade80;flex:none;transition:background .3s}
+#conn.down{background:#f87171;animation:breathe 1s infinite}
+.icon{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}
+.icon:hover{background:var(--panel);color:var(--text)}
+
+#stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;gap:12px;padding:0 12px;position:relative}
+#ambient{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(60px) saturate(1.4);opacity:.28;transition:background-image .4s;pointer-events:none}
+#card{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;border-radius:var(--r);overflow:hidden;background:#000 center/cover no-repeat;box-shadow:0 20px 60px #0009;touch-action:none}
+#card.shake{animation:shake .5s}
+@keyframes shake{10%,50%,90%{transform:translateX(-7px) rotate(-1deg)}30%,70%{transform:translateX(7px) rotate(1deg)}}
+iframe.player{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+iframe.enter{animation:in .3s cubic-bezier(.2,.8,.2,1)}
+iframe.enter.rev{animation-name:inrev}
+@keyframes in{from{transform:translateY(100%)}}
+@keyframes inrev{from{transform:translateY(-100%)}}
+#gesture{position:absolute;inset:0;z-index:2;touch-action:none}
+#card.passthru #gesture{pointer-events:none}
+#fx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.float{position:absolute;bottom:70px;font-size:34px;animation:float 1.9s ease-out forwards;will-change:transform,opacity}
+@keyframes float{0%{transform:translate(0,0) scale(.4);opacity:0}12%{transform:translate(0,-20px) scale(1.15);opacity:1}100%{transform:translate(var(--dx),-340px) scale(1) rotate(var(--rot));opacity:0}}
+.tapheart{position:absolute;font-size:84px;margin:-50px 0 0 -42px;animation:tapheart .8s ease-out forwards}
+@keyframes tapheart{0%{transform:scale(0) rotate(var(--rot))}25%{transform:scale(1.2) rotate(var(--rot))}60%{transform:scale(1) rotate(var(--rot));opacity:1}100%{transform:scale(1.25) translateY(-50px) rotate(var(--rot));opacity:0}}
+.jinx{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:900;letter-spacing:-.02em;text-shadow:0 4px 24px #000;animation:jinx 1.3s ease-out forwards}
+.jinx span{background:linear-gradient(100deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes jinx{0%{transform:scale(.3) rotate(-8deg);opacity:0}20%{transform:scale(1.15) rotate(-4deg);opacity:1}70%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(1.1) rotate(-4deg);opacity:0}}
+#paused{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;background:#0006;opacity:0;transition:opacity .15s}
+#paused.on{opacity:1}
+#paused div{text-align:center;font-weight:700}
+#paused b{display:block;font-size:54px;line-height:1}
+#paused small{color:#ddd;font-weight:500}
+#tapplay{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;background:#000c;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;animation:breathe 1.6s infinite}
+#caption{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:40px 14px 16px;background:linear-gradient(transparent,#000c);pointer-events:none;font-size:13px}
+#caption a{color:#fff;font-weight:700;text-decoration:none;pointer-events:auto}
+#caption a:hover{text-decoration:underline}
+#capTitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.9;margin-top:2px}
+#capBy{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:#ddd}
+#capBy i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+#bar{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:5;cursor:pointer;display:flex;align-items:flex-end}
+#bar:before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff3}
+#bar i{display:block;height:3px;width:0;background:#fff;position:relative;transition:height .15s}
+#bar:hover i,#bar:hover:before{height:6px}
+#chatlog{position:absolute;left:10px;right:64px;bottom:96px;z-index:4;display:flex;flex-direction:column;gap:5px;align-items:flex-start;pointer-events:none;max-height:45%;overflow:hidden;justify-content:flex-end}
+.msg{background:#000a;backdrop-filter:blur(8px);border-radius:14px;padding:5px 10px;font-size:13px;max-width:100%;overflow-wrap:anywhere;animation:msgin .25s;transition:opacity .6s}
+.msg b{color:var(--c);margin-right:6px}
+.msg.old{opacity:0}
+#chatlog.open .msg.old{opacity:.85}
+@keyframes msgin{from{transform:translateY(10px);opacity:0}}
+
+#empty{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:22px;text-align:center;background:var(--panel)}
+#empty h2{margin:0 0 6px;font-size:20px}
+#empty p{color:var(--dim);margin:0 0 16px;font-size:13px}
+#invite{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:8;width:min(340px,calc(100% - 24px));background:#16161fee;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;box-shadow:0 10px 30px #0008}
+#invite b{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#invite .icon{width:24px;height:24px}
+#invite .row{display:flex;gap:8px}
+#invite input{flex:1;min-width:0;padding:8px 10px;font-size:12px}
+#invite .btn{padding:8px 12px;font-size:13px}
+#invite p{margin:8px 0 0;color:var(--dim);font-size:12px}
+
+#rail{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:18px;z-index:7}
+.rb{width:46px;height:46px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-size:19px;display:grid;place-items:center;position:relative;transition:transform .12s,background .2s}
+.rb:active{transform:scale(.88)}
+.rb.on{background:#ffffff26}
+#bHeart.mine{color:var(--a)}
+#bHeart.mutual{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--a);color:#0b0b10;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.pdot{position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--bg)}
+
+footer{flex:none;padding:8px 12px 10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+#emojis{display:flex;gap:4px;justify-content:center}
+#emojis button{font-size:24px;width:42px;height:40px;border-radius:12px;transition:transform .1s}
+#emojis button:hover{background:var(--panel)}
+#emojis button:active{transform:scale(1.35) translateY(-6px)}
+#chatForm{display:flex;gap:8px;width:min(440px,100%)}
+#chatIn{flex:1;min-width:0;padding:10px 14px;border-radius:999px}
+#chatForm button{width:42px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+
+/* live: two feeds side by side */
+#modes{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+#modes button{padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--dim)}
+#modes button.on{background:#ffffff1f;color:var(--text)}
+#live{display:none;flex:1;min-width:0;gap:10px;position:relative}
+#live.shake{animation:shake .5s}
+#room.live #live{display:flex}
+#room.live #card,#room.live #ambient,#room.live #bHeart,#room.live #bMute,#room.live #bQueue,#room.live #bAdd{display:none}
+.pane{flex:1;min-width:0;min-height:0;position:relative;background:#000;border-radius:var(--r);overflow:hidden;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.ptag{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:6px;background:#000a;backdrop-filter:blur(8px);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.ptag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pmsg{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:20px;max-width:320px;color:var(--dim);font-size:13px}
+.pmsg h3{margin:0;color:var(--text);font-size:18px}
+.pmsg p{margin:0}
+.pmsg .btn{width:100%;text-decoration:none;display:block}
+.pbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;background:#000b;backdrop-filter:blur(8px);border-radius:12px;padding:6px 8px;font-size:12px;opacity:0;transition:opacity .2s}
+.pane:hover .pbar,.pbar:focus-within{opacity:1}
+@media (hover:none){.pbar{opacity:1}}
+.pbar span{flex:1;color:#ddd;min-width:0}
+.pbar button{padding:5px 10px;border-radius:8px;background:#ffffff1f;font-weight:600;white-space:nowrap}
+.pbar input{flex:1;min-width:40px;accent-color:var(--b)}
+@media (max-width:820px){#live{flex-direction:column}}
+
+/* drawers */
+.scrim{position:fixed;inset:0;background:#0009;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:21;left:50%;bottom:0;width:min(480px,100%);max-height:78dvh;transform:translate(-50%,105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet.on{transform:translate(-50%,0)}
+.sheet h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.sheet h3 span{color:var(--dim);font-weight:500;font-size:13px}
+.sheet h3 button{margin-left:auto}
+#qList{overflow:auto;display:flex;flex-direction:column;gap:4px;margin:0 -6px}
+.qi{display:flex;gap:10px;align-items:center;padding:6px;border-radius:12px;text-align:left;width:100%}
+.qi:hover{background:#ffffff0d}
+.qi.cur{background:#ffffff17}
+.qi.seen .qt{opacity:.55}
+.qi img,.qi .ph{width:40px;height:56px;border-radius:8px;object-fit:cover;background:#000;flex:none}
+.qt{flex:1;min-width:0}
+.qt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm{display:flex;align-items:center;gap:6px;font-size:12px;flex:none}
+.qm i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.qx{width:28px;height:28px;border-radius:50%;color:var(--dim);flex:none}
+.qx:hover{background:#ffffff1a;color:var(--text)}
+#addText{min-height:92px;resize:none}
+.addrow{display:flex;gap:8px}
+.addrow .btn{flex:1}
+.hint{color:var(--dim);font-size:12px;margin:0}
+.toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
+.toggle input{width:18px;height:18px;accent-color:var(--a)}
+
+#toasts{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:calc(100% - 24px)}
+.toast{background:#22222eee;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;max-width:100%;text-align:center;animation:toast 3.2s forwards}
+@keyframes toast{0%{transform:translateY(-12px);opacity:0}8%,85%{transform:none;opacity:1}100%{opacity:0}}
+
+@media (max-width:620px){
+  #stage{padding:0 6px}
+  #rail{position:absolute;right:12px;bottom:0;padding-bottom:72px}
+  .rb{background:#0009;backdrop-filter:blur(8px)}
+  #caption{padding-right:66px}
+  #stats .long{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <form class="homebox" id="homeForm" autocomplete="off">
+    <div class="logo"><span class="orbs"><i></i><i></i></span>duoscroll</div>
+    <p class="tag">Doomscroll TikTok with your person. Your feed and theirs, side by side, wherever you both are.</p>
+    <input class="field" id="nameIn" maxlength="20" placeholder="Your name" required>
+    <button class="btn" id="startBtn" type="submit">Start a room</button>
+    <div class="or" id="orLine">or join one</div>
+    <div class="joinrow" id="joinRow">
+      <input class="field" id="codeIn" maxlength="4" placeholder="CODE" inputmode="text" autocapitalize="characters">
+      <button class="btn ghost" id="joinBtn" type="button">Join</button>
+    </div>
+    <div id="homeErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="room" hidden>
+  <header>
+    <button class="chip" id="codeChip" title="Copy invite link"></button>
+    <div id="modes" role="tablist"><button data-mode="live" class="on" title="Your TikTok and theirs, side by side">Live</button><button data-mode="queue" title="Watch the same pasted videos in sync">Queue</button></div>
+    <span id="conn" title="Connection"></span>
+    <span id="stats"></span>
+    <div id="duo"></div>
+    <button class="icon" id="leaveBtn" title="Leave room" aria-label="Leave room">✕</button>
+  </header>
+
+  <main id="stage">
+    <div id="ambient"></div>
+    <div id="live">
+      <section class="pane slot0" id="paneMe">
+        <video id="myVid" autoplay muted playsinline hidden></video>
+        <div class="ptag"><i></i>You</div>
+        <div class="pmsg" id="myMsg">
+          <h3>Your TikTok</h3>
+          <p>Open TikTok in its own tab and log in there as usual. Then share that tab so your duo can watch along.</p>
+          <a class="btn ghost" href="https://www.tiktok.com/foryou" target="_blank" rel="noopener">1 · Open TikTok ↗</a>
+          <button class="btn" id="shareBtn" type="button">2 · Share that tab</button>
+          <small>Pick the TikTok tab and leave "Also share tab audio" on.</small>
+        </div>
+        <div class="pbar" id="myBar" hidden><span id="myHint"></span><button id="wheelBtn" type="button" hidden>Scroll from here</button><button id="stopBtn" type="button">Stop sharing</button></div>
+      </section>
+      <section class="pane slot1" id="paneThem">
+        <video id="theirVid" autoplay playsinline hidden></video>
+        <div class="ptag"><i></i><span id="theirName">Your duo</span></div>
+        <div class="pmsg" id="theirMsg"></div>
+        <div class="pbar" id="theirBar" hidden><button id="theirMute" type="button" title="Mute their feed">🔊</button><input type="range" id="theirVol" min="0" max="1" step="0.05" value="1" aria-label="Their volume"><button id="pipBtn" type="button" title="Keep their feed on top while you scroll yours">Float on top</button><button id="fsBtn" type="button" title="Fullscreen">⛶</button></div>
+      </section>
+    </div>
+    <div id="card">
+      <div id="gesture"></div>
+      <div id="paused"><div><b>❚❚</b><small id="pausedBy"></small></div></div>
+      <div id="chatlog" aria-live="polite"></div>
+      <div id="caption"><a id="capAuthor" target="_blank" rel="noopener noreferrer"></a><div id="capTitle"></div><div id="capBy"></div></div>
+      <div id="fx"></div>
+      <div id="tapplay" hidden>Tap the video to start it ▶</div>
+      <div id="bar" title="Seek"><i></i></div>
+      <div id="empty">
+        <div>
+          <h2>Nothing to scroll yet</h2>
+          <p>Copy a link from TikTok (Share → Copy link) and paste it here.<br>Paste a whole bunch at once to build a feed.</p>
+          <button class="btn" id="emptyAdd">Add TikToks</button>
+        </div>
+      </div>
+    </div>
+    <div id="invite" hidden>
+      <b>Send this to your person <button class="icon" id="inviteX" aria-label="Hide">✕</button></b>
+      <div class="row"><input class="field" id="inviteUrl" readonly><button class="btn" id="inviteCopy">Copy</button></div>
+      <p id="inviteHint"></p>
+    </div>
+    <nav id="rail">
+      <button class="rb" id="bHeart" title="Love it (L, or double-tap)">♥</button>
+      <button class="rb" id="bNudge" title="Poke your duo">👋</button>
+      <button class="rb" id="bMute" title="Mute (M)">🔊</button>
+      <button class="rb" id="bQueue" title="Queue (Q)">☰</button>
+      <button class="rb" id="bAdd" title="Add TikToks (A, or just paste)">＋</button>
+    </nav>
+  </main>
+
+  <footer>
+    <div id="emojis"></div>
+    <form id="chatForm" autocomplete="off">
+      <input class="field" id="chatIn" maxlength="200" placeholder="Say something…" enterkeyhint="send">
+      <button aria-label="Send">➤</button>
+    </form>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="queueSheet" aria-label="Queue">
+  <h3>Queue <span id="qCount"></span><button class="icon" data-close aria-label="Close">✕</button></h3>
+  <label class="toggle"><input type="checkbox" id="autoBox"> Auto-scroll when a video ends (for both of you)</label>
+  <div id="qList"></div>
+</section>
+<section class="sheet" id="addSheet" aria-label="Add TikToks">
+  <h3>Add TikToks <button class="icon" data-close aria-label="Close">✕</button></h3>
+  <textarea class="field" id="addText" placeholder="Paste one or many TikTok links…"></textarea>
+  <div class="addrow">
+    <button class="btn ghost" id="pasteBtn" type="button">Paste from clipboard</button>
+    <button class="btn" id="addBtn" type="button">Add to queue</button>
+  </div>
+  <p class="hint">Tip: you can also just press Ctrl+V anywhere in the room.</p>
+</section>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const PLAYER = 'https://www.tiktok.com';
+const EMOJIS = ['😂', '💀', '😭', '🔥', '😍', '🤨', '👀', '🫠'];
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} return null; };
+const sess = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch {} return null; };
+const rid = () => Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 8)).join('');
+
+const me = { id: sess('duoId') || rid(), name: sess('duoName') || store('duoName') || '' };
+sess('duoId', me.id);
+
+let S = null;            // shared room state
+let es = null;           // event stream
+let offset = -Infinity;  // server clock − my clock
+let lan = null;
+let joinedAt = 0;
+let wantMuted = store('duoMuted') === '1';
+let cur = blankPlayer();
+let rejoining = false;
+const now = () => Date.now() + (offset === -Infinity ? 0 : offset);
+function blankPlayer() { return { vid: null, frame: null, ready: false, state: -1, t: 0, dur: 0, lastFix: 0, reported: false, muted: wantMuted, timer: 0 }; }
+
+/* ---------- tiny utils ---------- */
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) { if (k === 'class') n.className = props[k]; else if (k in n) n[k] = props[k]; else n.setAttribute(k, props[k]); }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+function toast(text) {
+  const box = $('#toasts');
+  const n = el('div', { class: 'toast' }, text);
+  box.append(n);
+  while (box.children.length > 3) box.firstChild.remove();
+  n.addEventListener('animationend', () => n.remove()); setTimeout(() => n.remove(), 4000);
+}
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong'), { status: r.status });
+  return j;
+}
+const act = (type, extra) => S ? api('/api/act', { room: S.room, id: me.id, type, ...extra }).catch(() => {}) : Promise.resolve();
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {
+    const t = el('textarea', { value: text }); t.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+  } catch { return false; }
+}
+const item = () => (S && S.queue[S.index]) || null;
+const partner = () => S && S.members.find((m) => m.id !== me.id);
+const mine = () => S && S.members.find((m) => m.id === me.id);
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/* ---------- home ---------- */
+const urlRoom = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+$('#nameIn').value = me.name;
+if (urlRoom) {
+  $('#codeIn').value = urlRoom;
+  $('#startBtn').textContent = `Join room ${urlRoom}`;
+  $('#orLine').hidden = $('#joinRow').hidden = true;
+}
+function homeErr(msg) { $('#homeErr').textContent = msg || ''; }
+async function enter(code) {
+  const name = $('#nameIn').value.trim();
+  if (!name) { $('#nameIn').focus(); return homeErr('Pick a name first'); }
+  me.name = name; store('duoName', name); sess('duoName', name);
+  homeErr('');
+  $('#startBtn').disabled = $('#joinBtn').disabled = true;
+  try {
+    const j = await api('/api/join', code ? { room: code, id: me.id, name } : { create: true, id: me.id, name });
+    lan = j.lan;
+    openRoom(j.room);
+  } catch (e) {
+    homeErr(e.status ? e.message : "Can't reach the server");
+    if (e.status === 404 && urlRoom) { // dead invite: let them start fresh
+      history.replaceState(null, '', location.pathname);
+      $('#startBtn').textContent = 'Start a room';
+      $('#orLine').hidden = $('#joinRow').hidden = false;
+      $('#homeForm').onsubmit = (ev) => { ev.preventDefault(); enter(null); };
+    }
+  } finally { $('#startBtn').disabled = $('#joinBtn').disabled = false; }
+}
+$('#homeForm').onsubmit = (e) => { e.preventDefault(); enter(urlRoom || null); };
+$('#joinBtn').onclick = () => {
+  const c = $('#codeIn').value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (c.length !== 4) { $('#codeIn').focus(); return homeErr('Room codes are 4 letters'); }
+  enter(c);
+};
+$('#codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#joinBtn').click(); } });
+if (urlRoom && me.name && sess('duoRoom') === urlRoom) enter(urlRoom); // reload → straight back in
+else if (!me.name) $('#nameIn').focus();
+
+/* ---------- room lifecycle ---------- */
+function openRoom(code) {
+  sess('duoRoom', code);
+  history.replaceState(null, '', '?r=' + code);
+  joinedAt = Date.now();
+  $('#home').hidden = true; $('#room').hidden = false;
+  $('#codeChip').replaceChildren(code, el('small', null, 'copy invite'));
+  setMode(sess('duoMode') || 'live');
+  connect(code);
+}
+function connect(code) {
+  if (es) es.close();
+  es = new EventSource(`/events?r=${code}&id=${me.id}`);
+  es.onopen = () => $('#conn').classList.remove('down');
+  es.onmessage = (e) => handle(JSON.parse(e.data));
+  es.onerror = () => {
+    $('#conn').classList.add('down');
+    if (es.readyState === 2) rejoin(code); // server said no (e.g. it restarted) — try to get back in
+  };
+}
+async function rejoin(code) {
+  if (rejoining) return;
+  rejoining = true;
+  for (;;) {
+    try { await api('/api/join', { room: code, id: me.id, name: me.name }); rejoining = false; return connect(code); }
+    catch (e) {
+      if (e.status) { rejoining = false; return leave(e.status === 404 ? 'That room ended' : e.message); }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}
+function leave(msg) {
+  stopShare(true); resetPc(false);
+  if (es) es.close();
+  es = null; S = null;
+  sess('duoRoom', '');
+  location.href = location.pathname + (msg ? '#' + encodeURIComponent(msg) : '');
+}
+if (location.hash.length > 1 && !urlRoom) { try { homeErr(decodeURIComponent(location.hash.slice(1))); } catch {} history.replaceState(null, '', location.pathname); }
+$('#leaveBtn').onclick = () => { if (confirm('Leave this room?')) leave(); };
+
+/* ---------- incoming events ---------- */
+function handle(m) {
+  if (m.now) offset = Math.max(offset, m.now - Date.now());
+  switch (m.t) {
+    case 'full': {
+      const before = S;
+      S = m.state;
+      if (before) announce(before.members, S.members);
+      renderDuo(); renderQueue(); showVideo(1); applySync({}); liveOnFull(before);
+      $('#autoBox').checked = S.auto;
+      break;
+    }
+    case 'members': { if (!S) break; const old = S.members; S.members = m.members; announce(old, S.members); renderDuo(); liveOnMembers(old); break; }
+    case 'add': {
+      if (!S) break;
+      S.queue.push(m.item); renderQueue();
+      if (m.item.by !== me.id && S.queue.length > 1) toast(`${m.item.byName} added a video`);
+      break;
+    }
+    case 'nav': {
+      if (!S) break;
+      const dir = m.index < S.index ? -1 : 1;
+      Object.assign(S, { index: m.index, playing: true, anchor: null, pos: 0, watched: m.watched });
+      showVideo(dir); renderQueue(); applySync({});
+      break;
+    }
+    case 'sync': {
+      if (!S || m.index !== S.index) break;
+      Object.assign(S, { playing: m.playing, anchor: m.anchor, pos: m.pos });
+      applySync(m);
+      break;
+    }
+    case 'react': {
+      if (m.x != null) tapHeart(m.x, m.y, m.emoji); else { float(m.emoji, false); jinxCheck(m.emoji, false); }
+      break;
+    }
+    case 'heart': {
+      if (!S) break;
+      const it = S.queue.find((q) => q.id === m.item);
+      if (!it) break;
+      const wasMutual = it.hearts.length > 1;
+      it.hearts = m.hearts;
+      if (!wasMutual && it.hearts.length > 1 && it === item()) { toast('You both love this one ✨'); for (let i = 0; i < 8; i++) setTimeout(() => float(i % 2 ? '💖' : '✨', i % 2 === 0), i * 70); }
+      renderHeart(); renderQueue();
+      break;
+    }
+    case 'signal': onSignal(m.data); break;
+    case 'chat': addChat(m); break;
+    case 'nudge': {
+      const c = mode === 'live' ? $('#live') : $('#card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      toast(`👋 ${m.name} poked you`);
+      break;
+    }
+    case 'auto': {
+      if (!S) break;
+      S.auto = m.on; $('#autoBox').checked = m.on;
+      const who = S.members.find((x) => x.id === m.by);
+      if (m.by !== me.id && who) toast(`${who.name} turned auto-scroll ${m.on ? 'on' : 'off'}`);
+      break;
+    }
+  }
+}
+function announce(old, cur_) {
+  for (const m of cur_) {
+    if (m.id === me.id) continue;
+    const was = old.find((o) => o.id === m.id);
+    if (m.online && (!was || !was.online)) toast(`${m.name} is here 🎉`);
+    if (!m.online && was && was.online) toast(`${m.name} left`);
+  }
+}
+
+/* ---------- header / presence ---------- */
+function renderDuo() {
+  const box = $('#duo');
+  const sorted = [...S.members].sort((a, b) => (a.id === me.id ? -1 : b.id === me.id ? 1 : 0));
+  const nodes = sorted.map((m) => el('div', { class: `av slot${m.slot}${m.online ? '' : ' off'}`, title: m.name + (m.id === me.id ? ' (you)' : m.online ? '' : ' — away') }, (m.name[0] || '?').toUpperCase()));
+  if (S.members.length < 2) nodes.push(el('div', { class: 'av wait', title: 'Waiting for your duo' }, '+'));
+  box.replaceChildren(...nodes);
+  const alone = !partner();
+  $('#invite').hidden = !alone || inviteHidden;
+  if (alone) {
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    const base = local && lan ? lan : location.origin;
+    $('#inviteUrl').value = `${base}/?r=${S.room}`;
+    $('#inviteHint').textContent = local
+      ? (lan ? 'This link works for anyone on your Wi-Fi. For someone elsewhere, the app needs to be put online first.' : 'This link only works on this computer.')
+      : `Or tell them the code: ${S.room}`;
+  }
+  renderHeart();
+}
+let inviteHidden = false;
+$('#inviteX').onclick = () => { inviteHidden = true; $('#invite').hidden = true; };
+async function copyInvite() {
+  const url = $('#inviteUrl').value || `${location.origin}/?r=${S.room}`;
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: 'duoscroll', text: 'Scroll with me', url }); return; } catch {} }
+  toast((await copy(url)) ? 'Invite link copied' : url);
+}
+$('#codeChip').onclick = copyInvite;
+$('#inviteCopy').onclick = copyInvite;
+$('#inviteUrl').onfocus = (e) => e.target.select();
+
+const NUDGES = { 15: '15 minutes in. Just one more, right?', 30: 'Half an hour of scrolling. Together, at least.', 60: 'One hour. Go drink some water, both of you 💧' };
+let lastNudgeMin = 0;
+setInterval(() => {
+  if (!S) return;
+  const secs = (Date.now() - joinedAt) / 1000;
+  $('#stats').replaceChildren(`🎞 ${S.watched}`, el('span', { class: 'long' }, ` · ${fmt(secs)} together`));
+  const min = Math.floor(secs / 60);
+  if (min !== lastNudgeMin) {
+    lastNudgeMin = min;
+    if (NUDGES[min]) toast(NUDGES[min]); else if (min > 60 && min % 30 === 0) toast(`${min / 60} hours. Respect. 🫡`);
+  }
+}, 1000);
+
+/* ---------- the player ---------- */
+function cmd(type, value) {
+  const w = cur.frame && cur.frame.contentWindow;
+  if (!w) return;
+  const msg = { type, 'x-tiktok-player': true };
+  if (value !== undefined) msg.value = value;
+  w.postMessage(msg, PLAYER);
+}
+function showVideo(dir) {
+  const it = item();
+  renderMeta();
+  $('#empty').hidden = !!it;
+  if (!it) { if (cur.frame) cur.frame.remove(); clearTimeout(cur.timer); cur = blankPlayer(); setBar(0); return; }
+  if (it.vid === cur.vid) return;
+  if (cur.frame) cur.frame.remove();
+  clearTimeout(cur.timer);
+  const f = el('iframe', { class: 'player enter' + (dir < 0 ? ' rev' : ''), allow: 'autoplay; encrypted-media; fullscreen', title: 'TikTok video' });
+  f.src = `${PLAYER}/player/v1/${it.vid}?autoplay=1&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`;
+  cur = blankPlayer();
+  cur.vid = it.vid; cur.frame = f;
+  $('#card').prepend(f);
+  $('#card').classList.remove('passthru'); $('#tapplay').hidden = true;
+  setBar(0);
+}
+function renderMeta() {
+  const it = item();
+  const a = $('#capAuthor');
+  $('#caption').hidden = !it;
+  $('#ambient').style.backgroundImage = $('#card').style.backgroundImage = it && it.thumb ? `url(${JSON.stringify(it.thumb)})` : '';
+  document.title = it ? `${it.author ? '@' + it.author + ' · ' : ''}duoscroll` : 'duoscroll';
+  if (!it) return renderHeart();
+  a.textContent = it.author ? '@' + it.author : 'Open on TikTok ↗'; a.href = it.url;
+  $('#capTitle').textContent = it.title;
+  $('#capBy').className = 'slot' + it.bySlot;
+  $('#capBy').replaceChildren(el('i'), it.by === me.id ? 'you added this' : `${it.byName} added this`);
+  renderHeart();
+}
+function setBar(frac) { $('#bar i').style.width = (Math.min(Math.max(frac, 0), 1) * 100).toFixed(2) + '%'; }
+function setMuteUi() { $('#bMute').textContent = cur.muted ? '🔇' : '🔊'; $('#bMute').classList.toggle('on', cur.muted); }
+
+addEventListener('message', (e) => {
+  if (e.origin !== PLAYER || !cur.frame || e.source !== cur.frame.contentWindow) return;
+  const d = e.data;
+  if (!d || typeof d !== 'object' || !S) return;
+  switch (d.type) {
+    case 'onPlayerReady':
+      cur.ready = true;
+      cmd(quiet() ? 'mute' : 'unMute');
+      if (!S.playing) { cmd('pause'); if (S.pos > 0.4) cmd('seekTo', S.pos); }
+      else { cmd('play'); armBlockedCheck(); } // the player's own autoplay is unreliable — ask explicitly
+      break;
+    case 'onStateChange':
+      cur.state = d.value;
+      if (d.value === 1) onPlaying();
+      break;
+    case 'onCurrentTime':
+      if (d.value && typeof d.value.currentTime === 'number') tick(d.value.currentTime, d.value.duration || 0);
+      break;
+    case 'onMute':
+      cur.muted = !!d.value; setMuteUi();
+      // the player starts itself muted; turn sound back on once unless you chose mute
+      if (cur.muted && !quiet() && !cur.unmuted) { cur.unmuted = true; cmd('unMute'); }
+      break;
+    case 'onPlayerError':
+    case 'onError':
+      toast("That one won't play — skipping");
+      if (S.index < S.queue.length - 1) act('nav', { from: S.index, to: S.index + 1 });
+      break;
+  }
+});
+function armBlockedCheck() {
+  clearTimeout(cur.timer);
+  const vid = cur.vid, t0 = cur.t;
+  const stuck = () => S && cur.vid === vid && S.playing && cur.state !== 1 && cur.t === t0;
+  cur.timer = setTimeout(() => {
+    if (!stuck()) return;
+    // the browser refused sound without a tap: start silently instead (the mute button brings sound back)
+    cur.unmuted = true; cmd('mute'); cmd('play');
+    cur.timer = setTimeout(() => {
+      // still nothing: let one tap through to the real player
+      if (stuck()) { $('#card').classList.add('passthru'); $('#tapplay').hidden = false; }
+    }, 1500);
+  }, 2000);
+}
+function onPlaying() {
+  if (!$('#tapplay').hidden) passthruEnded = performance.now();
+  $('#card').classList.remove('passthru'); $('#tapplay').hidden = true;
+  if (!S.playing) { cmd('pause'); if (Math.abs(cur.t - S.pos) > 0.4) cmd('seekTo', S.pos); return; }
+  reportStart();
+}
+function reportStart() {
+  if (S.playing && S.anchor == null && !cur.reported) { cur.reported = true; act('started', { index: S.index, t: cur.t }); }
+}
+function tick(t, dur) {
+  const prev = cur.t;
+  cur.t = t; cur.dur = dur;
+  setBar(dur ? t / dur : 0);
+  if (!S.playing) return;
+  if (t > 0 && t !== prev && cur.state !== 1 && !$('#tapplay').hidden) onPlaying();
+  if (S.anchor == null) { if (t > 0) reportStart(); return; }
+  // looped back to the start → auto-scroll if the duo turned it on
+  if (S.auto && dur > 1 && prev > dur - 1.2 && t < 0.8 && S.index < S.queue.length - 1) return void act('nav', { from: S.index, to: S.index + 1 });
+  if (dur < 4) return;
+  let want = (now() - S.anchor) / 1000;
+  want = ((want % dur) + dur) % dur;
+  let diff = want - t;
+  if (diff > dur / 2) diff -= dur; else if (diff < -dur / 2) diff += dur;
+  const p = performance.now();
+  if (Math.abs(diff) > 0.8 && p - cur.lastFix > 4000 && want < dur - 1) { cur.lastFix = p; cmd('seekTo', want); }
+}
+function applySync(m) {
+  const p = $('#paused');
+  p.classList.toggle('on', !S.playing && !!item());
+  if (!S.playing) {
+    const who = m.by && S.members.find((x) => x.id === m.by);
+    $('#pausedBy').textContent = who ? (who.id === me.id ? 'you paused' : `${who.name} paused`) : 'paused';
+    clearTimeout(cur.timer); $('#card').classList.remove('passthru'); $('#tapplay').hidden = true;
+    cmd('pause');
+    if (cur.ready && Math.abs(cur.t - S.pos) > 0.4) cmd('seekTo', S.pos);
+  } else if (cur.ready) {
+    cmd('play');
+    if (cur.state !== 1) armBlockedCheck();
+    if (m.seek && m.by !== me.id) cur.lastFix = 0;
+  }
+}
+function togglePlay() {
+  if (!item()) return;
+  if (S.playing) { cmd('pause'); act('pause', { index: S.index, t: cur.t }); }
+  else { cmd('play'); act('play', { index: S.index }); }
+}
+function seekTo(t) {
+  if (!item() || !cur.dur) return;
+  t = Math.min(Math.max(t, 0), Math.max(cur.dur - 0.3, 0));
+  cur.lastFix = performance.now();
+  cmd('seekTo', t);
+  act('seek', { index: S.index, t });
+}
+$('#bar').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); seekTo(((e.clientX - r.left) / r.width) * cur.dur); };
+$('#bMute').onclick = toggleMute;
+function toggleMute() {
+  wantMuted = !cur.muted; store('duoMuted', wantMuted ? '1' : '0');
+  cur.muted = wantMuted; setMuteUi();
+  cmd(wantMuted ? 'mute' : 'unMute');
+}
+setMuteUi();
+
+/* ---------- scrolling together ---------- */
+let lastBottomToast = 0;
+function go(dir) {
+  if (!S || !S.queue.length) return;
+  const to = S.index + dir;
+  if (to < 0 || to >= S.queue.length) {
+    $('#card').animate([{ transform: 'none' }, { transform: `translateY(${-dir * 26}px)` }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+    if (dir > 0 && Date.now() - lastBottomToast > 4000) { lastBottomToast = Date.now(); toast("That's the bottom. Feed the queue ＋"); }
+    return;
+  }
+  act('nav', { from: S.index, to });
+}
+const g = $('#gesture');
+let wAcc = 0, wLast = 0, wLock = 0;
+g.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const t = performance.now();
+  if (t < wLock) { wLock = Math.max(wLock, t + 140); return; } // swallow trackpad momentum
+  if (t - wLast > 250) wAcc = 0;
+  wLast = t; wAcc += e.deltaY;
+  if (Math.abs(wAcc) > 50) { go(wAcc > 0 ? 1 : -1); wAcc = 0; wLock = t + 550; }
+}, { passive: false });
+let touch = null;
+g.addEventListener('touchstart', (e) => { if (e.touches.length === 1) touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, dx: 0 }; }, { passive: true });
+g.addEventListener('touchmove', (e) => {
+  if (!touch) return;
+  touch.dx = e.touches[0].clientX - touch.x; touch.dy = e.touches[0].clientY - touch.y;
+  $('#card').style.transform = `translateY(${touch.dy * 0.25}px)`;
+}, { passive: true });
+const touchEnd = () => {
+  if (!touch) return;
+  const { dx, dy } = touch; touch = null;
+  const c = $('#card'); c.style.transition = 'transform .2s'; c.style.transform = '';
+  setTimeout(() => { c.style.transition = ''; }, 220);
+  if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)) go(dy < 0 ? 1 : -1);
+};
+g.addEventListener('touchend', touchEnd); g.addEventListener('touchcancel', touchEnd);
+let tapTimer = 0, passthruEnded = -1e9;
+g.addEventListener('click', (e) => {
+  if (performance.now() - passthruEnded < 700) return; // tail end of the tap that started the video
+  if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; return doubleTap(e); }
+  tapTimer = setTimeout(() => { tapTimer = 0; togglePlay(); }, 240);
+});
+function doubleTap(e) {
+  const it = item(); if (!it) return;
+  const r = g.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  tapHeart(x, y, '❤️');
+  act('react', { emoji: '❤️', x, y });
+  if (!it.hearts.includes(me.id)) act('heart', { item: it.id, on: true });
+}
+addEventListener('keydown', (e) => {
+  if (!S || e.ctrlKey || e.metaKey || e.altKey) return;
+  const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+  if (e.key === 'Escape') { closeSheets(); if (typing) e.target.blur(); return; }
+  if (typing || mode === 'live') return;
+  const k = e.key.toLowerCase();
+  if (k === 'arrowdown' || k === 'j') go(1);
+  else if (k === 'arrowup' || k === 'k') go(-1);
+  else if (k === ' ') togglePlay();
+  else if (k === 'm') toggleMute();
+  else if (k === 'l') toggleHeart();
+  else if (k === 'q') openSheet('#queueSheet');
+  else if (k === 'a') { openSheet('#addSheet'); $('#addText').focus(); }
+  else if (k === 'enter') $('#chatIn').focus();
+  else if (k === 'arrowright') seekTo(cur.t + 5);
+  else if (k === 'arrowleft') seekTo(cur.t - 5);
+  else return;
+  e.preventDefault();
+});
+
+/* ---------- reactions, hearts, chat ---------- */
+const fx = $('#fx');
+function float(emoji, own) {
+  if (fx.children.length > 40) return;
+  const n = el('span', { class: 'float' }, emoji);
+  // yours rise on the right, theirs on the left — you can tell who's laughing
+  n.style[own ? 'right' : 'left'] = 10 + Math.random() * 60 + 'px';
+  n.style.setProperty('--dx', (Math.random() * 60 - 30) * (own ? -1 : 1) + 'px');
+  n.style.setProperty('--rot', Math.random() * 40 - 20 + 'deg');
+  fx.append(n);
+  n.addEventListener('animationend', () => n.remove()); setTimeout(() => n.remove(), 4000);
+}
+function tapHeart(x, y, emoji) {
+  const n = el('span', { class: 'tapheart' }, emoji);
+  n.style.left = x * 100 + '%'; n.style.top = y * 100 + '%';
+  n.style.setProperty('--rot', Math.random() * 40 - 20 + 'deg');
+  fx.append(n);
+  n.addEventListener('animationend', () => n.remove()); setTimeout(() => n.remove(), 4000);
+}
+const lastReact = { mine: ['', 0], theirs: ['', 0], jinx: 0 };
+function jinxCheck(emoji, own) {
+  const t = Date.now();
+  lastReact[own ? 'mine' : 'theirs'] = [emoji, t];
+  const other = lastReact[own ? 'theirs' : 'mine'];
+  if (other[0] !== emoji || t - other[1] > 1500 || t - lastReact.jinx < 4000) return;
+  lastReact.jinx = t;
+  const n = el('div', { class: 'jinx' }, el('span', null, `JINX ${emoji}`));
+  fx.append(n);
+  n.addEventListener('animationend', () => n.remove()); setTimeout(() => n.remove(), 4000);
+  for (let i = 0; i < 10; i++) setTimeout(() => float(emoji, i % 2 === 0), i * 60);
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+let lastSent = 0;
+for (const e of EMOJIS) {
+  $('#emojis').append(el('button', { type: 'button', 'aria-label': 'React ' + e, onclick: () => {
+    const t = Date.now(); if (t - lastSent < 110 || !S) return; lastSent = t;
+    float(e, true); jinxCheck(e, true); act('react', { emoji: e });
+  } }, e));
+}
+function toggleHeart() { const it = item(); if (it) act('heart', { item: it.id, on: !it.hearts.includes(me.id) }); }
+$('#bHeart').onclick = toggleHeart;
+function renderHeart() {
+  const b = $('#bHeart'), it = item(), p = partner();
+  const iLove = !!it && it.hearts.includes(me.id), theyLove = !!it && !!p && it.hearts.includes(p.id);
+  b.classList.toggle('mine', iLove); b.classList.toggle('mutual', iLove && theyLove);
+  b.replaceChildren('♥');
+  if (theyLove && !iLove) b.append(el('span', { class: `pdot slot${p.slot}`, title: `${p.name} loves this` }));
+}
+let lastPoke = 0;
+$('#bNudge').onclick = () => {
+  const p = partner();
+  if (!p || !p.online) return toast('Nobody to poke yet');
+  if (Date.now() - lastPoke < 2500) return;
+  lastPoke = Date.now(); act('nudge'); toast(`Poked ${p.name} 👋`);
+};
+const chatlog = $('#chatlog');
+function addChat(m) {
+  const n = el('div', { class: `msg slot${m.slot}` }, el('b', null, m.from === me.id ? 'you' : m.name), m.text);
+  chatlog.append(n);
+  while (chatlog.children.length > 30) chatlog.firstChild.remove();
+  setTimeout(() => n.classList.add('old'), 9000);
+}
+$('#chatForm').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('#chatIn').value.trim();
+  if (text) { act('chat', { text }); $('#chatIn').value = ''; }
+};
+$('#chatIn').onfocus = () => chatlog.classList.add('open');
+$('#chatIn').onblur = () => chatlog.classList.remove('open');
+
+/* ---------- queue + adding ---------- */
+function renderQueue() {
+  const left = Math.max(S.queue.length - S.index - 1, 0);
+  $('#bQueue').replaceChildren('☰');
+  if (left) $('#bQueue').append(el('span', { class: 'badge' }, String(left)));
+  $('#qCount').textContent = S.queue.length ? `${S.index + 1} of ${S.queue.length}` : 'empty';
+  if (!$('#queueSheet').classList.contains('on')) return;
+  $('#qList').replaceChildren(...S.queue.map((q, i) => {
+    const thumb = q.thumb ? el('img', { src: q.thumb, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.replaceWith(el('div', { class: 'ph' })); } }) : el('div', { class: 'ph' });
+    const row = el('div', { class: 'qi' + (i === S.index ? ' cur' : i < S.index ? ' seen' : ''), role: 'button', tabIndex: 0 },
+      thumb,
+      el('div', { class: 'qt' }, el('b', null, q.author ? '@' + q.author : 'TikTok'), el('small', null, q.title || (q.by === me.id ? 'added by you' : `added by ${q.byName}`))),
+      el('div', { class: `qm slot${q.bySlot}` }, q.hearts.length ? (q.hearts.length > 1 ? '💞' : '♥') : null, el('i', { title: `added by ${q.by === me.id ? 'you' : q.byName}` })),
+      el('button', { class: 'qx', title: 'Remove', 'aria-label': 'Remove', onclick: (e) => { e.stopPropagation(); act('remove', { item: q.id }); } }, '✕'));
+    row.onclick = () => { if (i !== S.index) act('nav', { from: S.index, to: i }); closeSheets(); };
+    return row;
+  }));
+  const c = $('#qList .cur'); if (c) c.scrollIntoView({ block: 'nearest' });
+}
+function openSheet(sel) {
+  closeSheets();
+  $(sel).classList.add('on'); $('#scrim').classList.add('on');
+  if (sel === '#queueSheet') renderQueue();
+}
+function closeSheets() { for (const s of document.querySelectorAll('.sheet.on')) s.classList.remove('on'); $('#scrim').classList.remove('on'); }
+$('#scrim').onclick = closeSheets;
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = closeSheets;
+$('#bQueue').onclick = () => openSheet('#queueSheet');
+$('#bAdd').onclick = $('#emptyAdd').onclick = () => { openSheet('#addSheet'); $('#addText').focus(); };
+$('#autoBox').onchange = (e) => act('auto', { on: e.target.checked });
+
+function parseLinks(text) {
+  const out = new Set();
+  for (const m of String(text).matchAll(/(?:https?:\/\/)?(?:[\w-]+\.)*tiktok\.com\/[^\s<>"'`]+/gi)) out.add(m[0].replace(/[),.;!?]+$/, ''));
+  if (!out.size) for (const m of String(text).matchAll(/\b\d{17,21}\b/g)) out.add(m[0]);
+  return [...out].slice(0, 30);
+}
+let adding = false;
+async function addLinks(text) {
+  if (!S) return false;
+  const links = parseLinks(text);
+  if (!links.length) { toast('No TikTok links in there'); return false; }
+  if (adding) { toast('Still adding the last batch…'); return false; }
+  adding = true;
+  const btn = $('#addBtn'); btn.disabled = true;
+  let ok = 0, lastErr = '';
+  for (let i = 0; i < links.length; i++) {
+    btn.textContent = links.length > 1 ? `Adding ${i + 1}/${links.length}…` : 'Adding…';
+    try { await api('/api/act', { room: S.room, id: me.id, type: 'add', url: links[i] }); ok++; }
+    catch (e) { lastErr = e.status ? e.message : 'Connection hiccup — try again'; }
+    if (!S) break;
+  }
+  adding = false; btn.disabled = false; btn.textContent = 'Add to queue';
+  if (ok) toast(ok > 1 ? `Added ${ok} videos` : 'Added to the queue');
+  if (ok < links.length) toast(links.length > 1 ? `${links.length - ok} skipped: ${lastErr}` : lastErr);
+  return ok > 0;
+}
+$('#addBtn').onclick = async () => { if (await addLinks($('#addText').value)) { $('#addText').value = ''; closeSheets(); } };
+if (!(navigator.clipboard && navigator.clipboard.readText)) $('#pasteBtn').hidden = true;
+$('#pasteBtn').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (await addLinks(t)) closeSheets(); }
+  catch { toast('Clipboard is blocked — paste into the box instead'); $('#addText').focus(); }
+};
+addEventListener('paste', (e) => {
+  if (!S || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const t = (e.clipboardData || window.clipboardData).getData('text');
+  if (t) { e.preventDefault(); addLinks(t).then((ok) => ok && closeSheets()); }
+});
+
+/* ---------- live: your TikTok and theirs, side by side ---------- */
+// Each person shares their own logged-in TikTok tab; the video goes browser-to-browser (WebRTC).
+// The server only relays the handshake — it never sees the feeds.
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+const canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+let mode = 'queue';
+let pc = null, makingOffer = false, ignoreOffer = false, connFailed = false;
+let localStream = null, remoteStream = null, capCtl = null, wheelOK = false;
+let sigQ = Promise.resolve();
+const sig = (data) => { sigQ = sigQ.then(() => act('signal', { data })); }; // keep handshake messages in order
+const quiet = () => wantMuted || mode === 'live';
+
+function setMode(m) {
+  mode = m === 'queue' ? 'queue' : 'live';
+  sess('duoMode', mode);
+  $('#room').classList.toggle('live', mode === 'live');
+  for (const b of document.querySelectorAll('#modes button')) b.classList.toggle('on', b.dataset.mode === mode);
+  (mode === 'live' ? $('#live') : $('#card')).append(fx, chatlog);
+  if (cur.frame) cmd(quiet() ? 'mute' : 'unMute'); // the queue video shouldn't talk over the live feeds
+  renderLive();
+}
+for (const b of document.querySelectorAll('#modes button')) b.onclick = () => setMode(b.dataset.mode);
+
+function ensurePc() {
+  if (pc) return pc;
+  const my = pc = new RTCPeerConnection({ iceServers: ICE });
+  my.onnegotiationneeded = async () => {
+    try { makingOffer = true; await my.setLocalDescription(); sig({ description: my.localDescription }); }
+    catch (e) { console.warn(e); }
+    finally { makingOffer = false; }
+  };
+  my.onicecandidate = (e) => { if (e.candidate) sig({ candidate: e.candidate }); };
+  my.ontrack = (e) => {
+    remoteStream = e.streams[0] || new MediaStream([e.track]);
+    const v = $('#theirVid');
+    if (v.srcObject !== remoteStream) v.srcObject = remoteStream;
+    v.play().catch(() => { // browser wants a tap before sound
+      v.muted = true; setTheirMuteUi();
+      v.play().catch(() => {});
+      toast('Tap 🔇 on their feed to hear it');
+    });
+    renderLive();
+  };
+  my.onconnectionstatechange = () => {
+    if (my !== pc) return;
+    if (my.connectionState === 'failed') { connFailed = true; my.restartIce(); }
+    if (my.connectionState === 'connected') { connFailed = false; tune(); }
+    renderLive();
+  };
+  return my;
+}
+function attach() { // put my shared tab on the connection
+  if (!localStream) return;
+  const p = ensurePc();
+  const sending = new Set(p.getSenders().map((s) => s.track));
+  for (const t of localStream.getTracks()) if (!sending.has(t)) p.addTrack(t, localStream);
+}
+function tune() { // favour smooth motion over sharp stills — it's video, not slides
+  if (!pc) return;
+  for (const s of pc.getSenders()) {
+    if (!s.track || s.track.kind !== 'video') continue;
+    const p = s.getParameters();
+    if (!p.encodings || !p.encodings[0]) continue;
+    p.encodings[0].maxBitrate = 6e6; p.degradationPreference = 'maintain-framerate';
+    s.setParameters(p).catch(() => {});
+  }
+}
+function resetPc(tell) {
+  if (pc) { pc.onnegotiationneeded = pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = null; pc.close(); pc = null; }
+  makingOffer = ignoreOffer = connFailed = false;
+  remoteStream = null; $('#theirVid').srcObject = null;
+  if (tell) sig({ reset: true });
+  attach();
+  renderLive();
+}
+async function onSignal(d) {
+  if (!S || !d) return;
+  if (d.reset) return resetPc(false);
+  const p = ensurePc();
+  const me_ = mine();
+  const polite = !!me_ && me_.slot === 1;
+  try {
+    if (d.description) {
+      const collision = d.description.type === 'offer' && (makingOffer || p.signalingState !== 'stable');
+      ignoreOffer = !polite && collision;
+      if (ignoreOffer) return;
+      await p.setRemoteDescription(d.description);
+      if (d.description.type === 'offer') { await p.setLocalDescription(); sig({ description: p.localDescription }); }
+    } else if (d.candidate) {
+      try { await p.addIceCandidate(d.candidate); } catch (e) { if (!ignoreOffer) throw e; }
+    }
+  } catch (e) { console.warn(e); }
+}
+
+async function share() {
+  if (localStream || !canShare) return;
+  let s;
+  try {
+    const opts = {
+      video: { frameRate: { ideal: 30, max: 60 } }, audio: { suppressLocalAudioPlayback: false },
+      selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'exclude',
+    };
+    capCtl = window.CaptureController ? new CaptureController() : null;
+    if (capCtl) opts.controller = capCtl;
+    s = await navigator.mediaDevices.getDisplayMedia(opts);
+    // if this browser can scroll the shared tab from here, stay here; otherwise it jumps to the TikTok tab
+    if (capCtl && capCtl.forwardWheel) { try { capCtl.setFocusBehavior('no-focus-change'); } catch {} }
+  } catch (e) {
+    capCtl = null;
+    if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') toast("Couldn't start sharing that tab");
+    return;
+  }
+  if (!S) { for (const t of s.getTracks()) t.stop(); return; }
+  localStream = s; wheelOK = false;
+  const v = s.getVideoTracks()[0];
+  if (v) { v.contentHint = 'motion'; v.addEventListener('ended', () => stopShare()); }
+  $('#myVid').srcObject = s;
+  if (!s.getAudioTracks().length) toast('No sound is being shared — share again with "Also share tab audio" on');
+  act('live', { on: true });
+  attach();
+  renderLive();
+  enableWheel(false);
+}
+async function enableWheel(fromClick) {
+  if (!capCtl || !capCtl.forwardWheel || !localStream) return;
+  try { await capCtl.forwardWheel($('#myVid')); wheelOK = true; }
+  catch { if (fromClick) toast("This browser won't let you scroll it from here — use the TikTok tab"); }
+  renderLive();
+}
+function stopShare(silent) {
+  if (!localStream) return;
+  for (const t of localStream.getTracks()) t.stop();
+  if (pc) for (const s of pc.getSenders()) if (s.track) { try { pc.removeTrack(s); } catch {} }
+  localStream = null; capCtl = null; wheelOK = false;
+  $('#myVid').srcObject = null;
+  if (!silent) act('live', { on: false });
+  renderLive();
+}
+
+function liveOnFull(before) {
+  const p = partner();
+  if (before && p && p.online) resetPc(true); // I dropped and came back: rebuild the link
+  const me_ = mine();
+  if (localStream && me_ && !me_.live) act('live', { on: true });
+  renderLive();
+}
+function liveOnMembers(old) {
+  const p = partner();
+  const was = p && old.find((o) => o.id === p.id);
+  if (p && p.online && (!was || !was.online)) resetPc(true); // they (re)appeared: start a fresh link
+  if (!p || !p.online) { remoteStream = null; $('#theirVid').srcObject = null; }
+  if (p && p.live && !(was && was.live)) { toast(`${p.name} is sharing their TikTok`); if (mode !== 'live') toast('Switch to Live to watch it'); }
+  if (p && !p.live && was && was.live && p.online) toast(`${p.name} stopped sharing`);
+  renderLive();
+}
+function renderLive() {
+  if (!S) return;
+  const me_ = mine(), p = partner();
+  const mySlot = me_ ? me_.slot : 0;
+  $('#paneMe').className = 'pane slot' + mySlot;
+  $('#paneThem').className = 'pane slot' + (p ? p.slot : 1 - mySlot);
+  $('#theirName').textContent = p ? p.name : 'Your duo';
+  const sharing = !!localStream;
+  $('#myVid').hidden = !sharing; $('#myMsg').hidden = sharing; $('#myBar').hidden = !sharing;
+  $('#myHint').textContent = wheelOK ? 'Scroll over this panel to scroll your TikTok' : 'Scroll in your TikTok tab — your duo sees it here';
+  $('#wheelBtn').hidden = wheelOK || !(capCtl && capCtl.forwardWheel);
+  const showing = !!(p && p.online && p.live && remoteStream);
+  $('#theirVid').hidden = !showing; $('#theirBar').hidden = !showing; $('#theirMsg').hidden = showing;
+  if (!showing) {
+    $('#theirMsg').textContent = !p ? 'Waiting for your duo. Send them the invite link.'
+      : !p.online ? `${p.name} is away`
+      : !p.live ? `${p.name} hasn't shared their TikTok yet`
+      : connFailed ? `Can't reach ${p.name}'s feed — one of your networks is blocking direct video`
+      : `Connecting to ${p.name}'s feed…`;
+  }
+}
+function setTheirMuteUi() { const v = $('#theirVid'); $('#theirMute').textContent = v.muted || v.volume === 0 ? '🔇' : '🔊'; }
+$('#shareBtn').onclick = share;
+$('#stopBtn').onclick = () => stopShare();
+$('#wheelBtn').onclick = () => enableWheel(true);
+$('#theirMute').onclick = () => { const v = $('#theirVid'); v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); setTheirMuteUi(); };
+$('#theirVol').oninput = (e) => { const v = $('#theirVid'); v.volume = +e.target.value; if (v.volume > 0) v.muted = false; setTheirMuteUi(); };
+if (!document.pictureInPictureEnabled) $('#pipBtn').hidden = true;
+$('#pipBtn').onclick = () => {
+  if (document.pictureInPictureElement) return void document.exitPictureInPicture().catch(() => {});
+  $('#theirVid').requestPictureInPicture().catch(() => toast("Couldn't float the video"));
+};
+$('#fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('#paneThem').requestFullscreen().catch(() => {}); };
+if (!canShare) {
+  $('#myMsg').replaceChildren(el('h3', null, 'Your TikTok'),
+    el('p', null, "Sharing your own TikTok needs Chrome or Edge on a computer. You can still watch your duo's feed on this device."));
+}
+</script>
+</body>
+</html>
