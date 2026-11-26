@@ -140,19 +140,37 @@ footer{flex:none;padding:8px 12px 10px;display:flex;flex-direction:column;gap:8p
 #room.live #card,#room.live #ambient,#room.live #bHeart,#room.live #bMute,#room.live #bQueue,#room.live #bAdd{display:none}
 .pane{flex:1;min-width:0;min-height:0;position:relative;background:#000;border-radius:var(--r);overflow:hidden;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-.ptag{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:6px;background:#000a;backdrop-filter:blur(8px);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.ptag{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:6px;background:#000c;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .ptag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .pmsg{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:20px;max-width:320px;color:var(--dim);font-size:13px}
 .pmsg h3{margin:0;color:var(--text);font-size:18px}
 .pmsg p{margin:0}
 .pmsg .btn{width:100%;text-decoration:none;display:block}
-.pbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;background:#000b;backdrop-filter:blur(8px);border-radius:12px;padding:6px 8px;font-size:12px;opacity:0;transition:opacity .2s}
+.pbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;background:#000d;border-radius:12px;padding:6px 8px;font-size:12px;opacity:0;transition:opacity .2s}
 .pane:hover .pbar,.pbar:focus-within{opacity:1}
 @media (hover:none){.pbar{opacity:1}}
 .pbar span{flex:1;color:#ddd;min-width:0}
 .pbar button{padding:5px 10px;border-radius:8px;background:#ffffff1f;font-weight:600;white-space:nowrap}
 .pbar input{flex:1;min-width:40px;accent-color:var(--b)}
 @media (max-width:820px){#live{flex-direction:column}}
+#cropEd{position:absolute;inset:0;z-index:6;background:#000}
+#cropBox{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #000a;cursor:move;touch-action:none;z-index:1}
+#cropBox i{position:absolute;width:18px;height:18px;background:#fff;border-radius:50%}
+#cropBox [data-h=nw]{left:-10px;top:-10px;cursor:nwse-resize}#cropBox [data-h=ne]{right:-10px;top:-10px;cursor:nesw-resize}
+#cropBox [data-h=sw]{left:-10px;bottom:-10px;cursor:nesw-resize}#cropBox [data-h=se]{right:-10px;bottom:-10px;cursor:nwse-resize}
+.cropbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;display:flex;gap:8px;justify-content:center}
+.cropbar button{padding:6px 12px;border-radius:8px;background:#fffffff0;color:#000;font-weight:700;font-size:12px}
+.pmsg .btn.ghost{margin-top:4px}
+/* floating duo window */
+.pipbody{margin:0;height:100vh;display:flex;flex-direction:column;background:#000}
+.pipstage{flex:1;min-height:0;position:relative;overflow:hidden}
+.pipstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pipfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pipfx .float{bottom:16px;font-size:28px}
+.pipchat{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
+.pipemoji{display:flex;justify-content:space-around;background:var(--bg);padding:4px 2px;flex:none}
+.pipemoji button{font-size:20px;padding:4px;border-radius:8px}
+.pipemoji button:active{transform:scale(1.3)}
 
 /* drawers */
 .scrim{position:fixed;inset:0;background:#0009;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -231,12 +249,13 @@ footer{flex:none;padding:8px 12px 10px;display:flex;flex-direction:column;gap:8p
         <div class="ptag"><i></i>You</div>
         <div class="pmsg" id="myMsg">
           <h3>Your TikTok</h3>
-          <p>Open TikTok in its own tab and log in there as usual. Then share that tab so your duo can watch along.</p>
+          <p>Open TikTok in its own tab and log in there as usual. Then share that tab — your duo sees just the video, not the rest of the page.</p>
           <a class="btn ghost" href="https://www.tiktok.com/foryou" target="_blank" rel="noopener">1 · Open TikTok ↗</a>
           <button class="btn" id="shareBtn" type="button">2 · Share that tab</button>
           <small>Pick the TikTok tab and leave "Also share tab audio" on.</small>
         </div>
-        <div class="pbar" id="myBar" hidden><span id="myHint"></span><button id="wheelBtn" type="button" hidden>Scroll from here</button><button id="stopBtn" type="button">Stop sharing</button></div>
+        <div id="cropEd" hidden><video id="rawVid" muted playsinline></video><div id="cropBox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div><div class="cropbar"><button id="cropAuto" type="button">Find the video</button><button id="cropFull" type="button">Whole tab</button><button id="cropDone" type="button">Done</button></div></div>
+        <div class="pbar" id="myBar" hidden><span id="myHint"></span><button id="cropBtn" type="button" title="Choose which part of the tab your duo sees">Crop</button><button id="wheelBtn" type="button" hidden>Scroll from here</button><button id="stopBtn" type="button">Stop sharing</button></div>
       </section>
       <section class="pane slot1" id="paneThem">
         <video id="theirVid" autoplay playsinline hidden></video>
@@ -778,7 +797,7 @@ function float(emoji, own) {
   n.style[own ? 'right' : 'left'] = 10 + Math.random() * 60 + 'px';
   n.style.setProperty('--dx', (Math.random() * 60 - 30) * (own ? -1 : 1) + 'px');
   n.style.setProperty('--rot', Math.random() * 40 - 20 + 'deg');
-  fx.append(n);
+  (pipFx || fx).append(n);
   n.addEventListener('animationend', () => n.remove()); setTimeout(() => n.remove(), 4000);
 }
 function tapHeart(x, y, emoji) {
@@ -828,6 +847,7 @@ const chatlog = $('#chatlog');
 function addChat(m) {
   const n = el('div', { class: `msg slot${m.slot}` }, el('b', null, m.from === me.id ? 'you' : m.name), m.text);
   chatlog.append(n);
+  if (pipChat) { const c = n.cloneNode(true); pipChat.append(c); setTimeout(() => c.remove(), 8000); }
   while (chatlog.children.length > 30) chatlog.firstChild.remove();
   setTimeout(() => n.classList.add('old'), 9000);
 }
@@ -913,12 +933,16 @@ addEventListener('paste', (e) => {
 // The server only relays the handshake — it never sees the feeds.
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+const canCrop = !!(window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.Worker && window.OffscreenCanvas);
 let mode = 'queue';
 let pc = null, makingOffer = false, ignoreOffer = false, connFailed = false;
-let localStream = null, remoteStream = null, capCtl = null, wheelOK = false;
+let localStream = null, outStream = null, remoteStream = null, capCtl = null, wheelOK = false;
+let cropWorker = null, crop = null, autoUser = false, edRect = null;
+let pip = null, pipFx = null, pipChat = null;
 let sigQ = Promise.resolve();
 const sig = (data) => { sigQ = sigQ.then(() => act('signal', { data })); }; // keep handshake messages in order
 const quiet = () => wantMuted || mode === 'live';
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
 function setMode(m) {
   mode = m === 'queue' ? 'queue' : 'live';
@@ -931,6 +955,139 @@ function setMode(m) {
 }
 for (const b of document.querySelectorAll('#modes button')) b.onclick = () => setMode(b.dataset.mode);
 
+/* --- cropping: runs in a worker so it keeps going while you're over on the TikTok tab --- */
+// Cuts every frame down to just the video before it is encoded: the duo sees only the TikTok,
+// and far fewer pixels have to be compressed and sent.
+function cropWorkerMain() {
+  let rect = null, auto = null;
+  const W = 128;
+  const cv = new OffscreenCanvas(W, 72), cx = cv.getContext('2d', { willReadFrequently: true });
+  const run = (arr, min) => { // longest stretch of busy columns/rows, forgiving small gaps
+    let best = [0, -1], s = -1, gap = 0;
+    for (let i = 0; i <= arr.length; i++) {
+      if (i < arr.length && arr[i] >= min) { if (s < 0) s = i; gap = 0; }
+      else if (s >= 0 && (++gap > 3 || i === arr.length)) { const e = i - gap; if (e - s > best[1] - best[0]) best = [s, e]; s = -1; gap = 0; }
+    }
+    return best;
+  };
+  const analyse = () => { // the video is the part of the page that keeps moving
+    const acc = auto.acc, H = auto.H, on = (i) => acc[i] >= 3;
+    const col = new Array(W).fill(0);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(y * W + x)) col[x]++;
+    const [x0, x1] = run(col, H * 0.2);
+    if (x1 - x0 + 1 < W * 0.06) return null;
+    const row = new Array(H).fill(0);
+    for (let y = 0; y < H; y++) for (let x = x0; x <= x1; x++) if (on(y * W + x)) row[y]++;
+    const [y0, y1] = run(row, (x1 - x0 + 1) * 0.2);
+    if (y1 - y0 + 1 < H * 0.2) return null;
+    return { x: x0 / W, y: y0 / H, w: (x1 - x0 + 1) / W, h: (y1 - y0 + 1) / H };
+  };
+  const look = (f) => {
+    const H = Math.max(16, Math.round(W * f.displayHeight / f.displayWidth));
+    if (cv.height !== H) cv.height = H;
+    cx.drawImage(f, 0, 0, W, H);
+    const d = cx.getImageData(0, 0, W, H).data, l = new Uint8Array(W * H);
+    for (let i = 0; i < l.length; i++) l[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+    if (auto.prev && auto.prev.length === l.length) {
+      for (let i = 0; i < l.length; i++) if (Math.abs(l[i] - auto.prev[i]) > 14) auto.acc[i]++;
+      auto.n++;
+    } else { auto.acc = new Uint16Array(l.length); auto.n = 0; }
+    auto.prev = l; auto.H = H;
+    if (auto.n >= 14) { const r = analyse(); auto = null; postMessage({ auto: r }); }
+  };
+  const cut = new TransformStream({
+    transform(f, c) {
+      const t = performance.now();
+      if (auto && t - auto.last >= 90) { auto.last = t; try { look(f); } catch (e) { auto = null; postMessage({ auto: null }); } }
+      if (!rect) return c.enqueue(f);
+      try {
+        const b = f.visibleRect; // encoders want even numbers
+        const w = Math.max(16, Math.round(rect.w * b.width) & ~1), h = Math.max(16, Math.round(rect.h * b.height) & ~1);
+        const x = Math.max(b.x, Math.min(Math.round(b.x + rect.x * b.width) & ~1, b.x + b.width - w));
+        const y = Math.max(b.y, Math.min(Math.round(b.y + rect.y * b.height) & ~1, b.y + b.height - h));
+        const n = new VideoFrame(f, { visibleRect: { x, y, width: w, height: h }, displayWidth: w, displayHeight: h });
+        f.close(); c.enqueue(n);
+      } catch (e) { c.enqueue(f); }
+    },
+  });
+  onmessage = (e) => {
+    const d = e.data;
+    if ('rect' in d) rect = d.rect;
+    if (d.auto) auto = { last: 0, prev: null, acc: null, n: 0, H: 0 };
+    if (d.readable) d.readable.pipeThrough(cut).pipeTo(d.writable).catch(() => {});
+  };
+}
+function startCrop(raw) {
+  if (!canCrop) return raw;
+  try {
+    const proc = new MediaStreamTrackProcessor({ track: raw });
+    const gen = new MediaStreamTrackGenerator({ kind: 'video' });
+    cropWorker = new Worker(URL.createObjectURL(new Blob(['(' + cropWorkerMain + ')()'], { type: 'text/javascript' })));
+    cropWorker.onmessage = (e) => { if ('auto' in e.data) onAuto(e.data.auto); };
+    cropWorker.postMessage({ readable: proc.readable, writable: gen.writable, rect: crop }, [proc.readable, gen.writable]);
+    return gen;
+  } catch (e) { console.warn(e); if (cropWorker) cropWorker.terminate(); cropWorker = null; return raw; }
+}
+function rawSize() {
+  const v = localStream && localStream.getVideoTracks()[0], s = v ? v.getSettings() : {};
+  return { w: s.width || 0, h: s.height || 0 };
+}
+function setCrop(r) {
+  crop = r && r.w > 0.98 && r.h > 0.98 ? null : r;
+  if (cropWorker) cropWorker.postMessage({ rect: crop });
+  store('duoCrop', JSON.stringify({ r: crop, ...rawSize() })); // remembered for the same window size
+}
+function findVideo(byUser) { if (cropWorker) { autoUser = byUser; cropWorker.postMessage({ auto: true }); } }
+function onAuto(r) {
+  if (!localStream) return;
+  if (!r) { if (autoUser) toast("Couldn't spot the video — drag the box around it"); return; }
+  setCrop(r);
+  if (!$('#cropEd').hidden) { edRect = { ...r }; drawBox(); }
+  if (autoUser) toast('Cropped to the video');
+}
+// crop editor: the whole shared tab with a draggable box
+function edGeom() {
+  const v = $('#rawVid'), b = $('#cropEd').getBoundingClientRect();
+  const vw = v.videoWidth || 16, vh = v.videoHeight || 9, s = Math.min(b.width / vw, b.height / vh);
+  return { l: (b.width - vw * s) / 2, t: (b.height - vh * s) / 2, w: vw * s, h: vh * s };
+}
+function drawBox() {
+  if ($('#cropEd').hidden || !edRect) return;
+  const g = edGeom(), r = edRect;
+  Object.assign($('#cropBox').style, { left: g.l + r.x * g.w + 'px', top: g.t + r.y * g.h + 'px', width: r.w * g.w + 'px', height: r.h * g.h + 'px' });
+}
+function openCrop() {
+  if (!localStream || !cropWorker) return;
+  edRect = crop ? { ...crop } : { x: 0, y: 0, w: 1, h: 1 };
+  $('#cropEd').hidden = false;
+  const v = $('#rawVid'); v.srcObject = new MediaStream(localStream.getVideoTracks()); v.play().catch(() => {});
+  drawBox();
+}
+function closeCrop() { $('#cropEd').hidden = true; $('#rawVid').srcObject = null; }
+$('#rawVid').addEventListener('loadedmetadata', drawBox);
+addEventListener('resize', drawBox);
+$('#cropBox').addEventListener('pointerdown', (e) => {
+  const box = e.currentTarget, h = e.target.dataset.h || 'move', g = edGeom(), sx = e.clientX, sy = e.clientY, s = { ...edRect };
+  e.preventDefault(); box.setPointerCapture(e.pointerId);
+  const move = (ev) => {
+    const dx = (ev.clientX - sx) / g.w, dy = (ev.clientY - sy) / g.h;
+    let x = s.x, y = s.y, x2 = s.x + s.w, y2 = s.y + s.h;
+    if (h === 'move') { x = clamp(s.x + dx, 0, 1 - s.w); y = clamp(s.y + dy, 0, 1 - s.h); x2 = x + s.w; y2 = y + s.h; }
+    else {
+      if (h.includes('w')) x = clamp(x + dx, 0, x2 - 0.06); if (h.includes('e')) x2 = clamp(x2 + dx, x + 0.06, 1);
+      if (h.includes('n')) y = clamp(y + dy, 0, y2 - 0.06); if (h.includes('s')) y2 = clamp(y2 + dy, y + 0.06, 1);
+    }
+    edRect = { x, y, w: x2 - x, h: y2 - y }; drawBox();
+  };
+  const up = () => { box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); setCrop({ ...edRect }); };
+  box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+});
+$('#cropBtn').onclick = openCrop;
+$('#cropDone').onclick = closeCrop;
+$('#cropAuto').onclick = () => findVideo(true);
+$('#cropFull').onclick = () => { edRect = { x: 0, y: 0, w: 1, h: 1 }; setCrop(null); drawBox(); };
+
+/* --- the connection --- */
 function ensurePc() {
   if (pc) return pc;
   const my = pc = new RTCPeerConnection({ iceServers: ICE });
@@ -941,6 +1098,7 @@ function ensurePc() {
   };
   my.onicecandidate = (e) => { if (e.candidate) sig({ candidate: e.candidate }); };
   my.ontrack = (e) => {
+    try { e.receiver.jitterBufferTarget = 150; } catch {} // a small cushion: steadier motion, sound stays in step
     remoteStream = e.streams[0] || new MediaStream([e.track]);
     const v = $('#theirVid');
     if (v.srcObject !== remoteStream) v.srcObject = remoteStream;
@@ -960,10 +1118,22 @@ function ensurePc() {
   return my;
 }
 function attach() { // put my shared tab on the connection
-  if (!localStream) return;
+  if (!outStream) return;
   const p = ensurePc();
   const sending = new Set(p.getSenders().map((s) => s.track));
-  for (const t of localStream.getTracks()) if (!sending.has(t)) p.addTrack(t, localStream);
+  for (const t of outStream.getTracks()) {
+    if (sending.has(t)) continue;
+    const sender = p.addTrack(t, outStream);
+    if (t.kind === 'video') preferFastCodec(p, sender);
+  }
+}
+function preferFastCodec(p, sender) { // H.264 first: most computers compress and play it on the graphics chip
+  try {
+    const tr = p.getTransceivers().find((x) => x.sender === sender), caps = RTCRtpReceiver.getCapabilities('video');
+    if (!tr || !caps || !tr.setCodecPreferences) return;
+    const rank = (c) => (/h264/i.test(c.mimeType) ? 0 : /vp9/i.test(c.mimeType) ? 1 : /vp8/i.test(c.mimeType) ? 2 : 3);
+    tr.setCodecPreferences([...caps.codecs].sort((a, b) => rank(a) - rank(b)));
+  } catch (e) { console.warn(e); }
 }
 function tune() { // favour smooth motion over sharp stills — it's video, not slides
   if (!pc) return;
@@ -971,7 +1141,7 @@ function tune() { // favour smooth motion over sharp stills — it's video, not 
     if (!s.track || s.track.kind !== 'video') continue;
     const p = s.getParameters();
     if (!p.encodings || !p.encodings[0]) continue;
-    p.encodings[0].maxBitrate = 6e6; p.degradationPreference = 'maintain-framerate';
+    p.encodings[0].maxBitrate = 5e6; p.encodings[0].maxFramerate = 30; p.degradationPreference = 'maintain-framerate';
     s.setParameters(p).catch(() => {});
   }
 }
@@ -1002,12 +1172,13 @@ async function onSignal(d) {
   } catch (e) { console.warn(e); }
 }
 
+/* --- sharing my tab --- */
 async function share() {
   if (localStream || !canShare) return;
   let s;
   try {
     const opts = {
-      video: { frameRate: { ideal: 30, max: 60 } }, audio: { suppressLocalAudioPlayback: false },
+      video: { frameRate: { ideal: 30, max: 30 } }, audio: { suppressLocalAudioPlayback: false },
       selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'exclude',
     };
     capCtl = window.CaptureController ? new CaptureController() : null;
@@ -1021,14 +1192,26 @@ async function share() {
     return;
   }
   if (!S) { for (const t of s.getTracks()) t.stop(); return; }
-  localStream = s; wheelOK = false;
+  localStream = s; wheelOK = false; crop = null;
   const v = s.getVideoTracks()[0];
-  if (v) { v.contentHint = 'motion'; v.addEventListener('ended', () => stopShare()); }
-  $('#myVid').srcObject = s;
+  let out = v;
+  if (v) {
+    v.contentHint = 'motion';
+    v.addEventListener('ended', () => stopShare());
+    try { // same window size as last time → same crop
+      const saved = JSON.parse(store('duoCrop') || 'null'), z = rawSize();
+      if (saved && saved.r && saved.w === z.w && saved.h === z.h) crop = saved.r;
+    } catch {}
+    out = startCrop(v);
+    out.contentHint = 'motion';
+  }
+  outStream = new MediaStream([...(out ? [out] : []), ...s.getAudioTracks()]);
+  $('#myVid').srcObject = outStream;
   if (!s.getAudioTracks().length) toast('No sound is being shared — share again with "Also share tab audio" on');
   act('live', { on: true });
   attach();
   renderLive();
+  if (!crop) findVideo(false);
   enableWheel(false);
 }
 async function enableWheel(fromClick) {
@@ -1040,9 +1223,11 @@ async function enableWheel(fromClick) {
 function stopShare(silent) {
   if (!localStream) return;
   for (const t of localStream.getTracks()) t.stop();
+  if (outStream) for (const t of outStream.getTracks()) t.stop();
+  if (cropWorker) { cropWorker.terminate(); cropWorker = null; }
   if (pc) for (const s of pc.getSenders()) if (s.track) { try { pc.removeTrack(s); } catch {} }
-  localStream = null; capCtl = null; wheelOK = false;
-  $('#myVid').srcObject = null;
+  localStream = outStream = null; capCtl = null; wheelOK = false;
+  $('#myVid').srcObject = null; closeCrop();
   if (!silent) act('live', { on: false });
   renderLive();
 }
@@ -1072,11 +1257,15 @@ function renderLive() {
   $('#theirName').textContent = p ? p.name : 'Your duo';
   const sharing = !!localStream;
   $('#myVid').hidden = !sharing; $('#myMsg').hidden = sharing; $('#myBar').hidden = !sharing;
-  $('#myHint').textContent = wheelOK ? 'Scroll over this panel to scroll your TikTok' : 'Scroll in your TikTok tab — your duo sees it here';
+  $('#myHint').textContent = wheelOK ? 'Scroll here to scroll your TikTok. To like, comment or pause, use your TikTok tab.'
+    : 'Scroll, like and comment in your TikTok tab — your duo sees it here.';
   $('#wheelBtn').hidden = wheelOK || !(capCtl && capCtl.forwardWheel);
+  $('#cropBtn').hidden = !cropWorker;
   const showing = !!(p && p.online && p.live && remoteStream);
-  $('#theirVid').hidden = !showing; $('#theirBar').hidden = !showing; $('#theirMsg').hidden = showing;
-  if (!showing) {
+  $('#theirVid').hidden = !showing;
+  $('#theirBar').hidden = !showing || !!pip; $('#theirMsg').hidden = showing && !pip;
+  if (pip) $('#theirMsg').replaceChildren(`${p ? p.name : 'Your duo'} is floating on top. `, el('button', { class: 'btn ghost', type: 'button', onclick: floatDuo }, 'Bring back'));
+  else if (!showing) {
     $('#theirMsg').textContent = !p ? 'Waiting for your duo. Send them the invite link.'
       : !p.online ? `${p.name} is away`
       : !p.live ? `${p.name} hasn't shared their TikTok yet`
@@ -1084,17 +1273,45 @@ function renderLive() {
       : `Connecting to ${p.name}'s feed…`;
   }
 }
+
+/* --- their feed: volume, floating window --- */
+// The floating window stays on top of every tab, so you can be in the real TikTok tab
+// (liking, commenting, pausing) and still watch and react to your duo.
+async function floatDuo() {
+  if (pip) return pip.close();
+  const v = $('#theirVid');
+  if (!window.documentPictureInPicture) { // older browsers: plain floating video
+    if (document.pictureInPictureElement) return void document.exitPictureInPicture().catch(() => {});
+    return void v.requestPictureInPicture().catch(() => toast("Couldn't float the video"));
+  }
+  let w;
+  try { w = await documentPictureInPicture.requestWindow({ width: 300, height: 580 }); }
+  catch { return toast("Couldn't open the floating window"); }
+  pip = w;
+  const d = w.document;
+  d.title = 'duoscroll';
+  d.head.append(document.querySelector('style').cloneNode(true));
+  d.body.className = 'pipbody';
+  pipFx = el('div', { class: 'pipfx' }); pipChat = el('div', { class: 'pipchat' });
+  const row = el('div', { class: 'pipemoji' }, ...EMOJIS.map((e, i) =>
+    el('button', { type: 'button', onclick: () => document.querySelectorAll('#emojis button')[i].click() }, e)));
+  d.body.append(el('div', { class: 'pipstage' }, v, pipFx, pipChat), row);
+  v.play().catch(() => {});
+  w.addEventListener('pagehide', () => {
+    pip = pipFx = pipChat = null;
+    $('#paneThem').prepend(v); v.play().catch(() => {});
+    renderLive();
+  });
+  renderLive();
+}
 function setTheirMuteUi() { const v = $('#theirVid'); $('#theirMute').textContent = v.muted || v.volume === 0 ? '🔇' : '🔊'; }
 $('#shareBtn').onclick = share;
 $('#stopBtn').onclick = () => stopShare();
 $('#wheelBtn').onclick = () => enableWheel(true);
 $('#theirMute').onclick = () => { const v = $('#theirVid'); v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); setTheirMuteUi(); };
 $('#theirVol').oninput = (e) => { const v = $('#theirVid'); v.volume = +e.target.value; if (v.volume > 0) v.muted = false; setTheirMuteUi(); };
-if (!document.pictureInPictureEnabled) $('#pipBtn').hidden = true;
-$('#pipBtn').onclick = () => {
-  if (document.pictureInPictureElement) return void document.exitPictureInPicture().catch(() => {});
-  $('#theirVid').requestPictureInPicture().catch(() => toast("Couldn't float the video"));
-};
+if (!window.documentPictureInPicture && !document.pictureInPictureEnabled) $('#pipBtn').hidden = true;
+$('#pipBtn').onclick = floatDuo;
 $('#fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('#paneThem').requestFullscreen().catch(() => {}); };
 if (!canShare) {
   $('#myMsg').replaceChildren(el('h3', null, 'Your TikTok'),
